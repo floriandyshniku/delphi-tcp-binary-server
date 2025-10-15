@@ -1,0 +1,76 @@
+program BinaryClient;
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils,
+  ipwcore,
+  ipwTCPClient;
+
+var
+  TCPClient: TipwTCPClient;
+
+type
+  TClientEvents = class
+    class procedure OnConnected(Sender: TObject; StatusCode: Integer;
+      const Description: String);
+    class procedure OnDisconnected(Sender: TObject; StatusCode: Integer;
+      const Description: String);
+    class procedure OnDataIn(Sender: TObject; const Text: String;
+      const TextB: TBytes; EOL: Boolean);
+  end;
+
+class procedure TClientEvents.OnConnected(Sender: TObject; StatusCode: Integer;
+  const Description: String);
+begin
+  Writeln('>>> Connected to server: ' + Description);
+end;
+
+class procedure TClientEvents.OnDisconnected(Sender: TObject; StatusCode: Integer;
+  const Description: String);
+begin
+  Writeln('<<< Disconnected from server: ' + Description);
+end;
+
+class procedure TClientEvents.OnDataIn(Sender: TObject; const Text: String;
+  const TextB: TBytes; EOL: Boolean);
+begin
+  Writeln('Received from server: ' + IntToStr(Length(TextB)) + ' bytes');
+end;
+
+begin
+  Writeln('=== Binary Data Client ===');
+  Writeln('Starting client...');
+
+  try
+    TCPClient := TipwTCPClient.Create(nil);
+    try
+      TCPClient.RemoteHost := 'localhost';
+      TCPClient.RemotePort := 5000;
+
+      // Add event handlers
+      TCPClient.OnConnected := TClientEvents.OnConnected;
+      TCPClient.OnDisconnected := TClientEvents.OnDisconnected;
+      TCPClient.OnDataIn := TClientEvents.OnDataIn;
+
+      Writeln('Connecting to server...');
+      TCPClient.Connect;
+
+      Writeln('Press Enter to disconnect...');
+      Readln;
+
+      TCPClient.Disconnect;
+      Writeln('Disconnected');
+
+    finally
+      TCPClient.Free;
+    end;
+
+  except
+    on E: Exception do
+      Writeln('ERROR: ', E.ClassName, ' - ', E.Message);
+  end;
+
+  Writeln('Press Enter to exit');
+  Readln;
+end.

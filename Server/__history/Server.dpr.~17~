@@ -1,0 +1,132 @@
+﻿program Server;
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils,
+  System.Win.Crtl,  // Add this for KeyPressed and ReadKey
+  ipwcore,
+  ipwTCPServer;
+
+type
+  TServerEvents = class
+    class procedure OnConnected(Sender: TObject; ConnectionId: Integer;
+      StatusCode: Integer; const Description: String);
+    class procedure OnDisconnected(Sender: TObject; ConnectionId: Integer;
+      StatusCode: Integer; const Description: String);
+    class procedure OnDataIn(Sender: TObject; ConnectionId: Integer;
+      const Text: String; const TextB: TBytes; EOL: Boolean);
+  end;
+
+var
+  TCPServer: TipwTCPServer;
+
+class procedure TServerEvents.OnConnected(Sender: TObject; ConnectionId: Integer;
+  StatusCode: Integer; const Description: String);
+begin
+  Writeln('>>> CLIENT CONNECTED: ID=' + ConnectionId.ToString +
+          ', Status=' + StatusCode.ToString + ', ' + Description);
+end;
+
+class procedure TServerEvents.OnDisconnected(Sender: TObject; ConnectionId: Integer;
+  StatusCode: Integer; const Description: String);
+begin
+  Writeln('<<< CLIENT DISCONNECTED: ID=' + ConnectionId.ToString +
+          ', Status=' + StatusCode.ToString + ', ' + Description);
+end;
+
+class procedure TServerEvents.OnDataIn(Sender: TObject; ConnectionId: Integer;
+  const Text: String; const TextB: TBytes; EOL: Boolean);
+var
+  I: Integer;
+begin
+  Writeln('--- DATA RECEIVED ---');
+  Writeln('Connection: ' + ConnectionId.ToString);
+  Writeln('Text length: ' + Length(Text).ToString);
+  Writeln('Binary length: ' + Length(TextB).ToString);
+  Writeln('EOL: ' + BoolToStr(EOL, True));
+
+  if Length(TextB) > 0 then
+  begin
+    Write('Hex: ');
+    for I := 0 to Length(TextB) - 1 do
+      Write(IntToHex(TextB[I], 2) + ' ');
+    Writeln;
+  end;
+
+  if Length(Text) > 0 then
+  begin
+    Writeln('Text: ' + Text);
+  end;
+  Writeln;
+end;
+
+begin
+  Writeln('=========================================');
+  Writeln('        BINARY DATA SERVER');
+  Writeln('=========================================');
+  Writeln;
+
+  try
+    TCPServer := TipwTCPServer.Create(nil);
+    try
+      TCPServer.LocalPort := 5000;
+      TCPServer.OnConnected := TServerEvents.OnConnected;
+      TCPServer.OnDisconnected := TServerEvents.OnDisconnected;
+      TCPServer.OnDataIn := TServerEvents.OnDataIn;
+
+      Writeln('Starting server on port 5000...');
+      TCPServer.StartListening;
+
+      if TCPServer.Listening then
+      begin
+        Writeln('✅ SERVER IS LISTENING ON PORT 5000');
+        Writeln('✅ Ready to accept connections');
+      end
+      else
+      begin
+        Writeln('❌ ERROR: Server failed to start listening');
+        Writeln('Press Enter to exit');
+        Readln;
+        Exit;
+      end;
+
+      Writeln;
+      Writeln('Waiting for client connections...');
+      Writeln('Press Enter to stop server');
+      Writeln;
+
+      // Simple version - just use Readln but call DoEvents in a loop
+      while True do
+      begin
+        TCPServer.DoEvents;
+
+        // Check for Enter key without blocking
+        if KeyPressed then
+        begin
+          if ReadKey = #13 then Break;
+        end;
+
+        Sleep(100);
+      end;
+
+      TCPServer.StopListening;
+      Writeln;
+      Writeln('Server stopped');
+
+    finally
+      TCPServer.Free;
+    end;
+
+  except
+    on E: Exception do
+    begin
+      Writeln('❌ FATAL ERROR: ' + E.ClassName + ' - ' + E.Message);
+      Writeln('Press Enter to exit');
+      Readln;
+    end;
+  end;
+
+  Writeln('Press Enter to exit');
+  Readln;
+end.

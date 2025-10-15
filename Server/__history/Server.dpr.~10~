@@ -1,0 +1,76 @@
+program BinaryServer;
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils,
+  ipwcore,
+  ipwTCPServer;
+
+type
+  TServerEvents = class
+    class procedure OnConnected(Sender: TObject; ConnectionId: Integer;
+      StatusCode: Integer; const Description: String);
+    class procedure OnDisconnected(Sender: TObject; ConnectionId: Integer;
+      StatusCode: Integer; const Description: String);
+    class procedure OnDataIn(Sender: TObject; ConnectionId: Integer;
+      const Text: String; const TextB: TBytes; EOL: Boolean);
+  end;
+
+var
+  TCPServer: TipwTCPServer;
+
+class procedure TServerEvents.OnConnected(Sender: TObject; ConnectionId: Integer;
+  StatusCode: Integer; const Description: String);
+begin
+  Writeln('Client connected. Connection ID: ' + ConnectionId.ToString);
+end;
+
+class procedure TServerEvents.OnDisconnected(Sender: TObject; ConnectionId: Integer;
+  StatusCode: Integer; const Description: String);
+begin
+  Writeln('Client disconnected. Connection ID: ' + ConnectionId.ToString);
+end;
+
+class procedure TServerEvents.OnDataIn(Sender: TObject; ConnectionId: Integer;
+  const Text: String; const TextB: TBytes; EOL: Boolean);
+begin
+  Writeln('Received ' + IntToStr(Length(TextB)) + ' bytes from ' + ConnectionId.ToString);
+end;
+
+begin
+  Writeln('=== Binary Data Server ===');
+  Writeln('Starting server...');
+
+  try
+    TCPServer := TipwTCPServer.Create(nil);
+    try
+      // Basic configuration
+      TCPServer.LocalPort := 5000;
+
+      TCPServer.OnConnected := TServerEvents.OnConnected;
+      TCPServer.OnDisconnected := TServerEvents.OnDisconnected;
+      TCPServer.OnDataIn := TServerEvents.OnDataIn;
+
+      // Start the server
+      TCPServer.StartListening;
+
+      Writeln('Server is listening on port 5000');
+      Writeln('Press Enter to stop the server...');
+      Readln;
+
+      TCPServer.StopListening;
+      Writeln('Server stopped');
+
+    finally
+      TCPServer.Free;
+    end;
+
+  except
+    on E: Exception do
+      Writeln('ERROR: ', E.ClassName, ' - ', E.Message);
+  end;
+
+  Writeln('Press Enter to exit');
+  Readln;
+end.

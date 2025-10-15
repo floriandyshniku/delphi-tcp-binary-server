@@ -1,0 +1,55 @@
+class procedure TServerEvents.OnDataIn(Sender: TObject; ConnectionId: Integer;
+  const Text: String; const TextB: TBytes; EOL: Boolean);
+var
+  I: Integer;
+begin
+  Writeln('Received ' + IntToStr(Length(TextB)) + ' bytes from ' + ConnectionId.ToString);
+
+  // Add hex display to verify data is actually received
+  if Length(TextB) > 0 then
+  begin
+    Write('  Data: ');
+    for I := 0 to Length(TextB) - 1 do
+      Write(IntToHex(TextB[I], 2) + ' ');
+    Writeln;
+  end;
+end;
+
+begin
+  Writeln('=== Binary Data Server ===');
+  Writeln('Starting server...');
+
+  try
+    TCPServer := TipwTCPServer.Create(nil);
+    try
+      TCPServer.LocalPort := 5000;
+      TCPServer.OnConnected := TServerEvents.OnConnected;
+      TCPServer.OnDisconnected := TServerEvents.OnDisconnected;
+      TCPServer.OnDataIn := TServerEvents.OnDataIn;
+
+      TCPServer.StartListening;
+
+      // Add verification that server is actually listening
+      if TCPServer.Listening then
+        Writeln('Server is ACTUALLY listening on port 5000')
+      else
+        Writeln('ERROR: Server failed to start listening');
+
+      Writeln('Press Enter to stop the server...');
+      Readln;
+
+      TCPServer.StopListening;
+      Writeln('Server stopped');
+
+    finally
+      TCPServer.Free;
+    end;
+
+  except
+    on E: Exception do
+      Writeln('ERROR: ', E.ClassName, ' - ', E.Message);
+  end;
+
+  Writeln('Press Enter to exit');
+  Readln;
+end.

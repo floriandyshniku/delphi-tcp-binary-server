@@ -1,0 +1,9 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<BorlandProject>
+  <Transactions>
+    <Transaction>2025/10/15 08:29:04.408,C:\Users\Windows 11\Documents\Embarcadero\Studio\Projects\SerialOverTCP\Server\Server.dproj=C:\Users\Windows 11\Documents\Embarcadero\Studio\Projects\Project1.dproj</Transaction>
+    <Transaction>2025/10/15 08:54:01.320,=C:\Users\Windows 11\Documents\Embarcadero\Studio\Projects\SerialOverTCP\Server\Unit1.pas</Transaction>
+    <Transaction>2025/10/15 08:54:15.856,C:\Users\Windows 11\Documents\Embarcadero\Studio\Projects\SerialOverTCP\Shared\Unit1.pas=C:\Users\Windows 11\Documents\Embarcadero\Studio\Projects\SerialOverTCP\Server\Unit1.pas</Transaction>
+    <Transaction>2025/10/15 08:54:53.196,C:\Users\Windows 11\Documents\Embarcadero\Studio\Projects\SerialOverTCP\Shared\Utils.pas=C:\Users\Windows 11\Documents\Embarcadero\Studio\Projects\SerialOverTCP\Shared\Unit1.pas</Transaction>
+  </Transactions>
+</BorlandProject>

@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<BorlandProject>
+  <Transactions>
+    <Transaction>2025/10/15 08:25:36.070,C:\Users\Windows 11\Documents\Embarcadero\Studio\Projects\SerialOverTCP\ProjectGroup1.groupproj=C:\Users\Windows 11\Documents\Embarcadero\Studio\Projects\ProjectGroup1.groupproj</Transaction>
+    <Transaction>2025/10/15 08:26:01.700,C:\Users\Windows 11\Documents\Embarcadero\Studio\Projects\SerialOverTCP\app.groupproj=C:\Users\Windows 11\Documents\Embarcadero\Studio\Projects\SerialOverTCP\ProjectGroup1.groupproj</Transaction>
+  </Transactions>
+  <Default.Personality>
+    <Projects ActiveProject="C:\Users\Windows 11\Documents\Embarcadero\Studio\Projects\SerialOverTCP\Client\Client.dproj"/>
+  </Default.Personality>
+</BorlandProject>
